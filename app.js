@@ -2295,44 +2295,96 @@ function handleTossConfirm(e) {
 }
 
 // 13. SHARE TOURNAMENT TO LINK
-function handleShareTournament() {
+async function handleShareTournament() {
   const tourney = tournaments.find(t => t.id === currentTournamentId);
   if (!tourney) return;
 
-  try {
-    const encoded = encodeTournament(tourney);
-    const shareUrl = `${window.location.origin}${window.location.pathname}?share=${encodeURIComponent(encoded)}`;
-    
-    const shareData = {
-      title: `NEEL SCORING - ${tourney.name}`,
-      text: `Check out the fixtures, results, standings, and statistics for the tournament "${tourney.name}" on NEEL SCORING!`,
-      url: shareUrl
-    };
+  const shareBtn = document.getElementById("btn-share-tournament");
+  if (!shareBtn) return;
 
-    if (navigator.share) {
-      navigator.share(shareData)
-        .then(() => console.log("Successful native share"))
-        .catch((error) => {
-          if (error.name !== "AbortError") {
-            console.error("Error sharing:", error);
-            fallbackCopyLink(shareUrl);
-          } else {
-            console.log("Share action was cancelled by the user");
-          }
-        });
-    } else {
-      fallbackCopyLink(shareUrl);
+  const originalHtml = shareBtn.innerHTML;
+
+  // Set button to loading state
+  shareBtn.disabled = true;
+  shareBtn.innerHTML = `
+    <div class="spinner" style="display:inline-block; width:12px; height:12px; border:2px solid currentColor; border-radius:50%; border-top-color:transparent; animation:spin 1s infinite linear; margin-right:0.25rem; vertical-align:middle;"></div>
+    Uploading...
+  `;
+
+  let shareUrl = "";
+  let isFallback = false;
+
+  try {
+    const response = await fetch("https://www.npoint.io/documents", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        contents: JSON.stringify(tourney)
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`Server returned status ${response.status}`);
     }
+
+    const data = await response.json();
+    if (!data.token) {
+      throw new Error("No token returned in response");
+    }
+
+    shareUrl = `${window.location.origin}${window.location.pathname}?id=${data.token}`;
   } catch (e) {
-    console.error("Failed to generate share link", e);
-    alert("Error generating share link.");
+    console.error("Failed to upload tournament to cloud, using local base64 fallback:", e);
+    isFallback = true;
+    try {
+      const encoded = encodeTournament(tourney);
+      shareUrl = `${window.location.origin}${window.location.pathname}?share=${encodeURIComponent(encoded)}`;
+    } catch (err) {
+      console.error("Failed to generate base64 fallback share link", err);
+      alert("Error generating share link.");
+      shareBtn.disabled = false;
+      shareBtn.innerHTML = originalHtml;
+      return;
+    }
+  }
+
+  // Restore button state
+  shareBtn.disabled = false;
+  shareBtn.innerHTML = originalHtml;
+
+  const shareData = {
+    title: `NEEL SCORING - ${tourney.name}`,
+    text: `Check out the fixtures, results, standings, and statistics for the tournament "${tourney.name}" on NEEL SCORING!`,
+    url: shareUrl
+  };
+
+  if (navigator.share) {
+    try {
+      await navigator.share(shareData);
+      console.log("Successful native share");
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        console.error("Error sharing:", error);
+        fallbackCopyLink(shareUrl, isFallback);
+      } else {
+        console.log("Share action was cancelled by the user");
+      }
+    }
+  } else {
+    fallbackCopyLink(shareUrl, isFallback);
   }
 }
 
 // Fallback Copy Link helper
-function fallbackCopyLink(shareUrl) {
+function fallbackCopyLink(shareUrl, isFallback = false) {
   navigator.clipboard.writeText(shareUrl).then(() => {
-    alert("Tournament share link copied to clipboard! You can send this link to others to share fixtures, brackets, results, and stats.");
+    if (isFallback) {
+      alert("Tournament share link (offline backup) copied to clipboard! You can send this link to others to share fixtures, brackets, results, and stats.");
+    } else {
+      alert("Tournament share link copied to clipboard! You can send this link to others to share fixtures, brackets, results, and stats.");
+    }
   }).catch(err => {
     console.error("Failed to copy link", err);
     prompt("Copy the share link below:", shareUrl);
