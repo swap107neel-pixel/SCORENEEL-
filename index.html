@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEEL SCORING - Local Tournament Scorer & Manager</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header / Navigation -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="app-logo">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+          <path d="M8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12C16 14.2091 14.2091 16 12 16" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/>
+          <path d="M12 2V6M12 18V22M2 12H6M18 12H22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="logo-text">NEEL <span class="highlight">SCORING</span></span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-create-tournament-header" class="btn btn-primary btn-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          New Tournament
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- App Main Content Container -->
+  <main class="app-container">
+    
+    <!-- SECTION 1: DASHBOARD (MY TOURNAMENTS) -->
+    <section id="screen-dashboard" class="app-screen active">
+      <div class="screen-header">
+        <div>
+          <h1 class="screen-title">My Tournaments</h1>
+          <p class="screen-subtitle">Manage and track your custom, localized cricket tournaments</p>
+        </div>
+      </div>
+
+      <!-- Live Matches Ribbon -->
+      <div class="live-ribbon-container" id="live-ribbon-wrapper">
+        <div class="live-ribbon-header">
+          <span class="badge-live-pulse">LIVE NOW</span>
+          <span class="live-ribbon-title">Ongoing Match Coverage</span>
+        </div>
+        <div class="live-ribbon-content" id="live-ribbon-matches">
+          <!-- Dynamic Live Match Cards populated by JS -->
+        </div>
+      </div>
+
+      <!-- Tournament Cards Grid -->
+      <div class="tournaments-grid" id="tournaments-list-grid">
+        <!-- Dynamic Cards populated by JS -->
+      </div>
+    </section>
+
+    <!-- SECTION 2: TOURNAMENT CONFIGURATION WIZARD (NEW & CRUCIAL) -->
+    <section id="screen-tournament-wizard" class="app-screen">
+      <div class="wizard-container card">
+        <div class="wizard-header">
+          <h2>Tournament Setup Wizard</h2>
+          <div class="wizard-steps-indicator">
+            <div class="step-indicator active" data-step="1">1<span class="step-lbl">Rules</span></div>
+            <div class="step-line"></div>
+            <div class="step-indicator" data-step="2">2<span class="step-lbl">Teams</span></div>
+            <div class="step-line"></div>
+            <div class="step-indicator" data-step="3">3<span class="step-lbl">Confirm</span></div>
+          </div>
+        </div>
+
+        <!-- Wizard Step 1: Base Rules -->
+        <div class="wizard-step-panel active" id="wizard-step-1">
+          <h3>Step 1: Match parameters & Settings</h3>
+          <p class="text-muted mb-4">Set up variables for your custom local matches.</p>
+
+          <div class="form-group mb-4">
+            <label for="wiz-tourney-name">Tournament Name</label>
+            <input type="text" id="wiz-tourney-name" placeholder="e.g. Gully Premier League" required>
+          </div>
+
+          <div class="form-group mb-4">
+            <label for="wiz-overs-slider">Overs Per Match: <span id="wiz-overs-val" class="highlight font-bold">8</span> overs</label>
+            <div class="slider-container">
+              <input type="range" id="wiz-overs-slider" min="1" max="20" value="8" class="range-slider">
+            </div>
+            <span class="text-muted text-xs">Drag slider to adjust match duration (e.g. 5, 8, 12, or 20 overs).</span>
+          </div>
+
+          <div class="form-group mb-4">
+            <label for="wiz-wickets-select">Max Wickets Per Innings</label>
+            <select id="wiz-wickets-select" class="form-select">
+              <option value="1">1 Wicket (Single Wicket Match)</option>
+              <option value="2">2 Wickets</option>
+              <option value="3">3 Wickets</option>
+              <option value="4">4 Wickets</option>
+              <option value="5" selected>5 Wickets (Default Local)</option>
+              <option value="6">6 Wickets</option>
+              <option value="7">7 Wickets</option>
+              <option value="8">8 Wickets</option>
+              <option value="9">9 Wickets</option>
+              <option value="10">10 Wickets (Standard T20/ODI)</option>
+            </select>
+            <span class="text-muted text-xs">Set how many wickets a team can lose before an innings ends.</span>
+          </div>
+        </div>
+
+        <!-- Wizard Step 2: Dynamic Team Builder -->
+        <div class="wizard-step-panel" id="wizard-step-2">
+          <div style="display:flex; justify-content:space-between; align-items:center;" class="mb-4">
+            <div>
+              <h3>Step 2: Add Tournament Teams</h3>
+              <p class="text-muted">Create custom teams and pick their logos/emojis.</p>
+            </div>
+            <button type="button" id="btn-wiz-add-team" class="btn btn-secondary btn-icon">
+              <span>+ Add Team</span>
+            </button>
+          </div>
+
+          <div class="teams-builder-list" id="wiz-teams-list">
+            <!-- Dynamic input rows injected by JS -->
+          </div>
+        </div>
+
+        <!-- Wizard Step 3: Venues & Review -->
+        <div class="wizard-step-panel" id="wizard-step-3">
+          <h3>Step 3: Confirm Configurations</h3>
+          <p class="text-muted mb-4">Provide venues and review settings before starting.</p>
+
+          <div class="form-group mb-4">
+            <label for="wiz-venues">Venues (Comma-separated list)</label>
+            <input type="text" id="wiz-venues" placeholder="e.g. Backyard Pitch, Street Corner, City Ground" value="Backyard Pitch, Street Corner">
+          </div>
+
+          <div class="wizard-review-card">
+            <h4>Configuration Summary</h4>
+            <table class="review-table">
+              <tr>
+                <td>Tournament Name:</td>
+                <td id="review-tourney-name" class="font-bold">-</td>
+              </tr>
+              <tr>
+                <td>Overs Per Match:</td>
+                <td id="review-overs" class="font-bold">-</td>
+              </tr>
+              <tr>
+                <td>Max Wickets Per Innings:</td>
+                <td id="review-wickets" class="font-bold">-</td>
+              </tr>
+              <tr>
+                <td>Registered Teams:</td>
+                <td id="review-teams-count" class="font-bold">-</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="wizard-footer-nav">
+          <button id="btn-wiz-prev" class="btn btn-secondary" style="display:none;">Back</button>
+          <button id="btn-wiz-cancel" class="btn btn-secondary">Cancel</button>
+          <button id="btn-wiz-next" class="btn btn-primary">Next Step</button>
+          <button id="btn-wiz-finish" class="btn btn-accent" style="display:none;">Create Tournament</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: TOURNAMENT DETAILS (CONTROL CENTER & TABS) -->
+    <section id="screen-tournament-hub" class="app-screen">
+      <div class="hub-header">
+        <div style="display:flex; justify-content:space-between; align-items:center; width:100%; gap: 1rem;">
+          <button id="btn-back-to-dashboard" class="btn-back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            Back to Dashboard
+          </button>
+          <button id="btn-share-tournament" class="btn btn-secondary btn-icon" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; border-radius: var(--border-radius-md);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            Share Tournament
+          </button>
+        </div>
+        <div class="hub-title-wrapper">
+          <div class="hub-logo-container" id="hub-tournament-logo">🏆</div>
+          <div>
+            <h1 id="hub-tournament-name" class="hub-title">City Corporate Cup</h1>
+            <p id="hub-tournament-dates" class="hub-subtitle">June 15 - June 30, 2026</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Control Center / Tabs Navigation -->
+      <nav class="hub-navigation">
+        <ul class="nav-tabs" role="tablist">
+          <li class="tab-item"><button class="tab-link active" data-tab="overview">Overview</button></li>
+          <li class="tab-item"><button class="tab-link" data-tab="fixtures">Fixtures</button></li>
+          <li class="tab-item"><button class="tab-link" data-tab="points-table">Points Table</button></li>
+          <li class="tab-item"><button class="tab-link" data-tab="live-match">Live Scorer</button></li>
+          <li class="tab-item"><button class="tab-link" data-tab="teams">Teams</button></li>
+          <li class="tab-item"><button class="tab-link" data-tab="statistics">Statistics</button></li>
+        </ul>
+      </nav>
+
+      <!-- Sub-screens Containers -->
+      <div class="hub-content">
+        
+        <!-- Tab 1: Overview -->
+        <div id="tab-overview" class="tab-panel active">
+          <div class="overview-grid">
+            <div class="card overview-card-stats">
+              <h3>Tournament Progress</h3>
+              <div class="progress-detailed">
+                <div class="progress-bar-large">
+                  <div class="progress-bar-fill" id="overview-progress-fill" style="width: 15%"></div>
+                </div>
+                <div class="progress-text-row">
+                  <span id="overview-progress-text">3 of 20 matches played</span>
+                  <span id="overview-progress-percentage">15%</span>
+                </div>
+              </div>
+              <div class="quick-stats-row">
+                <div class="quick-stat-box">
+                  <div class="stat-value" id="overview-stat-teams">8</div>
+                  <div class="stat-label">Teams</div>
+                </div>
+                <div class="quick-stat-box">
+                  <div class="stat-value" id="overview-stat-matches">20</div>
+                  <div class="stat-label">Matches</div>
+                </div>
+                <div class="quick-stat-box">
+                  <div class="stat-value" id="overview-stat-venue">4</div>
+                  <div class="stat-label">Venues</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card active-match-highlight" id="overview-active-match-card">
+              <!-- JS populates highlighting of the active/recent match -->
+            </div>
+          </div>
+          
+          <div class="recent-events-section mt-6">
+            <h3 class="section-heading">Recent Match Updates</h3>
+            <div class="recent-updates-list" id="overview-recent-updates">
+              <!-- JS dynamic list of recent highlights -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Fixtures (Timeline) -->
+        <div id="tab-fixtures" class="tab-panel">
+          <div class="fixtures-header-controls">
+            <div class="filter-group">
+              <button class="btn-filter" data-filter="all">All</button>
+              <button class="btn-filter" data-filter="upcoming">Upcoming</button>
+              <button class="btn-filter" data-filter="completed">Completed</button>
+            </div>
+          </div>
+          
+          <div class="timeline-container" id="fixtures-timeline">
+            <!-- Timeline elements populated by JS -->
+          </div>
+
+          <!-- Add Match Floating Action Button -->
+          <button id="fab-add-match" class="fab fab-primary" title="Add New Match">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Tab 3: Points Table (Standings) -->
+        <div id="tab-points-table" class="tab-panel">
+          <div class="table-container-outer card">
+            <div class="table-header-info">
+              <h3>Tournament Standings</h3>
+              <p>Top 3 teams qualify for the playoffs (highlighted in green)</p>
+            </div>
+            <div class="responsive-table-wrapper">
+              <table class="data-table" id="points-table-element">
+                <thead>
+                  <tr>
+                    <th class="sortable text-center" data-sort="rank">POS</th>
+                    <th class="sortable text-left" data-sort="team">TEAM</th>
+                    <th class="sortable text-center" data-sort="played">M</th>
+                    <th class="sortable text-center" data-sort="won">W</th>
+                    <th class="sortable text-center" data-sort="lost">L</th>
+                    <th class="sortable text-center" data-sort="nr">NR/T</th>
+                    <th class="sortable text-center" data-sort="nrr">NRR</th>
+                    <th class="sortable text-center" data-sort="pts">PTS</th>
+                  </tr>
+                </thead>
+                <tbody id="points-table-body">
+                  <!-- Dynamic standings rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Playoffs Bracket Section -->
+          <div class="playoffs-bracket-section mt-6 card">
+            <div class="table-header-info" style="padding: 0 0 1rem 0;">
+              <h3>Playoffs Bracket Diagram</h3>
+              <p>Dynamic qualifiers based on current standings</p>
+            </div>
+            
+            <!-- Champion Celebratory Banner -->
+            <div id="playoffs-champion-banner" style="display: none;"></div>
+
+            <div class="playoffs-bracket-container">
+              
+              <!-- Stage 1: Qualifier 1 -->
+              <div class="bracket-stage">
+                <h4 class="stage-title">Qualifier 1 (Q1)</h4>
+                <p class="stage-desc">Rank 1 vs Rank 2</p>
+                <div class="bracket-match-node" id="node-q1">
+                  <div class="node-team slot-1" id="q1-team-1">Rank 1 Team</div>
+                  <div class="node-team slot-2" id="q1-team-2">Rank 2 Team</div>
+                </div>
+                <div class="bracket-actions mt-2" id="q1-actions"></div>
+              </div>
+              
+              <!-- Stage 2: Qualifier 2 -->
+              <div class="bracket-stage">
+                <h4 class="stage-title">Qualifier 2 (Q2)</h4>
+                <p class="stage-desc">Loser Q1 vs Rank 3</p>
+                <div class="bracket-match-node" id="node-q2">
+                  <div class="node-team slot-1" id="q2-team-1">Loser Q1</div>
+                  <div class="node-team slot-2" id="q2-team-2">Rank 3 Team</div>
+                </div>
+                <div class="bracket-actions mt-2" id="q2-actions"></div>
+              </div>
+              
+              <!-- Stage 3: Finals -->
+              <div class="bracket-stage">
+                <h4 class="stage-title">Grand Final</h4>
+                <p class="stage-desc">Winner Q1 vs Winner Q2</p>
+                <div class="bracket-match-node" id="node-final">
+                  <div class="node-team slot-1 winner-slot" id="final-team-1">Winner Q1</div>
+                  <div class="node-team slot-2 winner-slot" id="final-team-2">Winner Q2</div>
+                </div>
+                <div class="bracket-actions mt-2" id="final-actions"></div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Tab 4: Live Scorer (Adaptive Scoring Engine) -->
+        <div id="tab-live-match" class="tab-panel">
+          <div class="scorer-dashboard-grid">
+            
+            <!-- Scoring deck card -->
+            <div class="card scorer-deck">
+              <!-- Scoreboard -->
+              <div class="scorer-scoreboard">
+                <div class="scoreboard-main">
+                  <div class="scoreboard-team-info">
+                    <h2 id="scorer-batting-team">TEAM A</h2>
+                    <p class="scoreboard-sub" id="scorer-match-state-sub">Batting First</p>
+                    <p id="scorer-toss-verdict" style="font-size:0.75rem; color:var(--text-light); margin-top:0.25rem; font-weight:600; text-transform:uppercase; letter-spacing:0.02em;"></p>
+                  </div>
+                  <div class="scoreboard-numbers">
+                    <span class="score-runs-wickets" id="scorer-score-display">0/0</span>
+                    <span class="score-overs" id="scorer-overs-display">(0.0 / 0.0 overs)</span>
+                  </div>
+                </div>
+                <div class="scoreboard-metadata">
+                  <div class="meta-item">
+                    <span class="meta-label">Target:</span>
+                    <span class="meta-val" id="scorer-target-display">-</span>
+                  </div>
+                  <div class="meta-item">
+                    <span class="meta-label">CRR:</span>
+                    <span class="meta-val" id="scorer-crr-display">0.00</span>
+                  </div>
+                  <div class="meta-item">
+                    <span class="meta-label">RRR:</span>
+                    <span class="meta-val" id="scorer-rrr-display">-</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Innings Over Alert Banner -->
+              <div class="innings-alert-banner" id="scorer-innings-alert" style="display:none;">
+                <div class="alert-message">
+                  ⚠️ INNINGS OVER! Limits configuration reached (Overs or Wickets maxed out).
+                </div>
+              </div>
+
+              <!-- Active Batsmen / Bowler -->
+              <div class="players-scorer-row">
+                <div class="player-card active">
+                  <div class="player-title">
+                    <span class="dot-active"></span>
+                    <input type="text" id="scorer-batsman-1-name" class="scorer-player-input" placeholder="Striker Batsman">
+                  </div>
+                  <div class="player-runs" id="scorer-batsman-1-stats">0 (0)</div>
+                </div>
+                <div class="player-card">
+                  <div class="player-title">
+                    <input type="text" id="scorer-batsman-2-name" class="scorer-player-input" placeholder="Non-Striker (Optional)">
+                  </div>
+                  <div class="player-runs" id="scorer-batsman-2-stats">0 (0)</div>
+                </div>
+                <div class="player-card bowler-card">
+                  <div class="player-title">
+                    <input type="text" id="scorer-bowler-name" class="scorer-player-input" placeholder="Active Bowler">
+                  </div>
+                  <div class="player-runs" id="scorer-bowler-stats">0/0 (0.0 ov)</div>
+                </div>
+              </div>
+
+              <!-- Input Grid -->
+              <div class="scorer-controls-section">
+                <h4 class="section-label">Last Ball Outcome</h4>
+                <div class="runs-input-grid">
+                  <button class="btn-score-runs" data-runs="0">0</button>
+                  <button class="btn-score-runs" data-runs="1">1</button>
+                  <button class="btn-score-runs" data-runs="2">2</button>
+                  <button class="btn-score-runs" data-runs="3">3</button>
+                  <button class="btn-score-runs" data-runs="4">4</button>
+                  <button class="btn-score-runs" data-runs="6">6</button>
+                </div>
+
+                <div class="extras-toggles-row">
+                  <label class="toggle-checkbox">
+                    <input type="checkbox" id="chk-wide">
+                    <span class="toggle-label">WIDE (WD)</span>
+                  </label>
+                  <label class="toggle-checkbox">
+                    <input type="checkbox" id="chk-noball">
+                    <span class="toggle-label">NO BALL (NB)</span>
+                  </label>
+                  <label class="toggle-checkbox">
+                    <input type="checkbox" id="chk-bye">
+                    <span class="toggle-label">BYE / LEG BYE</span>
+                  </label>
+                </div>
+
+                <div class="scorer-actions-row">
+                  <button id="btn-wicket-trigger" class="btn btn-danger btn-large">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+                      <line x1="12" y1="8" x2="12" y2="12"></line>
+                      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    Wicket OUT
+                  </button>
+                  <button id="btn-submit-ball" class="btn btn-accent btn-large">
+                    Submit Ball
+                  </button>
+                </div>
+              </div>
+
+              <!-- Ball summary timeline -->
+              <div class="ball-timeline-wrapper">
+                <h4 class="section-label">This Over Timeline</h4>
+                <div class="ball-timeline-row" id="scorer-ball-timeline">
+                  <!-- JS content -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Scorer parameters sidebar -->
+            <div class="card scorer-sidebar">
+              <h3>Match Parameters</h3>
+              <div class="sidebar-info-list">
+                <div class="sidebar-item">
+                  <span class="sidebar-label">Active Match:</span>
+                  <span class="sidebar-value" id="scorer-active-match-title">Loading...</span>
+                </div>
+                <div class="sidebar-item">
+                  <span class="sidebar-label">Venue:</span>
+                  <span class="sidebar-value" id="scorer-active-match-venue">Loading...</span>
+                </div>
+                <div class="sidebar-item">
+                  <span class="sidebar-label">Custom Max Overs:</span>
+                  <span class="sidebar-value" id="scorer-max-overs-val">-</span>
+                </div>
+                <div class="sidebar-item">
+                  <span class="sidebar-label">Custom Max Wkts:</span>
+                  <span class="sidebar-value" id="scorer-max-wkts-val">-</span>
+                </div>
+              </div>
+
+              <div class="sidebar-actions mt-6">
+                <button id="btn-undo-ball" class="btn btn-secondary btn-full">
+                  Undo Last Ball
+                </button>
+                <button id="btn-finish-innings" class="btn btn-secondary btn-full mt-2">
+                  Finish Innings
+                </button>
+                <button id="btn-end-match" class="btn btn-primary btn-full mt-2">
+                  End Match & Record Result
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Tab 5: Teams -->
+        <div id="tab-teams" class="tab-panel">
+          <div class="teams-container" id="teams-list-wrapper">
+            <!-- Dynamic listing -->
+          </div>
+        </div>
+
+        <!-- Tab 6: Statistics -->
+        <div id="tab-statistics" class="tab-panel">
+          <div class="statistics-grid">
+            <div class="card stats-metric-card">
+              <h4>Highest Run Scorers</h4>
+              <div class="leaderboard-list" id="stats-runs-leaderboard">
+                <!-- JS content -->
+              </div>
+            </div>
+            <div class="card stats-metric-card">
+              <h4>Highest Wicket Takers</h4>
+              <div class="leaderboard-list" id="stats-wickets-leaderboard">
+                <!-- JS content -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALS -->
+
+  <!-- Modal 1: Add Match (Fixtures FAB) -->
+  <div id="modal-add-match" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-add-match-title">Add Match to Schedule</h3>
+        <button class="btn-close-modal" id="btn-close-add-match">&times;</button>
+      </div>
+      <form id="form-add-match" class="modal-body">
+        <input type="hidden" id="add-match-id" value="">
+        <div class="form-group-row">
+          <div class="form-group">
+            <label for="match-team-a">Team A</label>
+            <select id="match-team-a" class="form-select" required>
+              <!-- JS Options -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="match-team-b">Team B</label>
+            <select id="match-team-b" class="form-select" required>
+              <!-- JS Options -->
+            </select>
+          </div>
+        </div>
+        <div class="form-group-row">
+          <div class="form-group">
+            <label for="match-date">Match Date</label>
+            <input type="date" id="match-date">
+          </div>
+          <div class="form-group">
+            <label for="match-time">Start Time</label>
+            <input type="time" id="match-time">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="match-venue">Venue</label>
+          <select id="match-venue" class="form-select" required>
+            <!-- JS Options -->
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-add-match">Cancel</button>
+          <button type="submit" class="btn btn-primary">Schedule Match</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Wicket Dismissal -->
+  <div id="modal-wicket" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Wicket Details</h3>
+        <button class="btn-close-modal" id="btn-close-wicket">&times;</button>
+      </div>
+      <form id="form-wicket-outcome" class="modal-body">
+        <div class="form-group">
+          <label for="wicket-batsman">Dismissed Batsman</label>
+          <select id="wicket-batsman" class="form-select" required>
+            <option value="1">Batsman 1</option>
+            <option value="2">Batsman 2</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="wicket-type">Wicket Type</label>
+          <select id="wicket-type" class="form-select" required>
+            <option value="Bowled">Bowled</option>
+            <option value="Caught">Caught</option>
+            <option value="LBW">LBW (Leg Before Wicket)</option>
+            <option value="Run Out">Run Out</option>
+            <option value="Stumped">Stumped</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="wicket-fielder">Fielder Name (If caught/run out/stumped)</label>
+          <input type="text" id="wicket-fielder" placeholder="e.g. John Doe">
+        </div>
+        <div class="form-group">
+          <label for="wicket-next-batsman">Next Batsman Name</label>
+          <input type="text" id="wicket-next-batsman" placeholder="e.g. David Warner" required>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-wicket">Cancel</button>
+          <button type="submit" class="btn btn-danger">Confirm Dismissal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Completed Match Summary -->
+  <div id="modal-match-summary" class="modal-backdrop">
+    <div class="modal-card summary-modal-card">
+      <div class="modal-header">
+        <h3>Match Result Summary</h3>
+        <button class="btn-close-modal" id="btn-close-summary">&times;</button>
+      </div>
+      <div class="modal-body" id="match-summary-modal-content">
+        <!-- JS content -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="btn-close-summary-footer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Direct Result Entry -->
+  <div id="modal-direct-result" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Record Match Result Directly</h3>
+        <button class="btn-close-modal" id="btn-close-direct-result">&times;</button>
+      </div>
+      <form id="form-direct-result" class="modal-body">
+        <input type="hidden" id="direct-match-id">
+        
+        <div class="form-group-row">
+          <div class="form-group" style="background-color:rgba(13, 122, 95, 0.03); padding:0.8rem; border-radius:var(--border-radius-md); border:1px solid var(--border-color);">
+            <label id="lbl-direct-team-a" style="font-size:0.95rem; font-weight:700; color:var(--primary-color); margin-bottom:0.5rem;">Team A</label>
+            <div class="form-group mb-2">
+              <label for="direct-score-a">Runs Scored</label>
+              <input type="number" id="direct-score-a" placeholder="e.g. 145" required min="0">
+            </div>
+            <div class="form-group mb-2">
+              <label for="direct-wickets-a">Wickets Lost</label>
+              <input type="number" id="direct-wickets-a" placeholder="e.g. 4" required min="0" max="10">
+            </div>
+            <div class="form-group">
+              <label for="direct-overs-a">Overs Played</label>
+              <input type="number" id="direct-overs-a" placeholder="e.g. 8.0" required step="0.1" min="0" max="20">
+            </div>
+          </div>
+          
+          <div class="form-group" style="background-color:rgba(245, 158, 11, 0.03); padding:0.8rem; border-radius:var(--border-radius-md); border:1px solid var(--border-color);">
+            <label id="lbl-direct-team-b" style="font-size:0.95rem; font-weight:700; color:var(--accent-color); margin-bottom:0.5rem;">Team B</label>
+            <div class="form-group mb-2">
+              <label for="direct-score-b">Runs Scored</label>
+              <input type="number" id="direct-score-b" placeholder="e.g. 146" required min="0">
+            </div>
+            <div class="form-group mb-2">
+              <label for="direct-wickets-b">Wickets Lost</label>
+              <input type="number" id="direct-wickets-b" placeholder="e.g. 2" required min="0" max="10">
+            </div>
+            <div class="form-group">
+              <label for="direct-overs-b">Overs Played</label>
+              <input type="number" id="direct-overs-b" placeholder="e.g. 7.2" required step="0.1" min="0" max="20">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="direct-winner">Match Winner Decision</label>
+          <select id="direct-winner" class="form-select" required>
+            <option value="teamA">Team A Won</option>
+            <option value="teamB">Team B Won</option>
+            <option value="tie">Tie / No Result</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="direct-verdict">Result Verdict Text</label>
+          <input type="text" id="direct-verdict" placeholder="e.g. Team B won by 8 wickets" required>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-direct-result">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Result</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Toss Setup -->
+  <div id="modal-toss-setup" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Match Toss Setup</h3>
+        <button class="btn-close-modal" id="btn-close-toss-setup">&times;</button>
+      </div>
+      <form id="form-toss-setup" class="modal-body">
+        <input type="hidden" id="toss-match-id">
+        
+        <div class="form-group mb-4">
+          <label for="toss-winner-select">Who won the toss?</label>
+          <select id="toss-winner-select" class="form-select" required>
+            <!-- JS Options -->
+          </select>
+        </div>
+
+        <div class="form-group mb-4">
+          <label for="toss-decision-select">Toss Winner Elected to</label>
+          <select id="toss-decision-select" class="form-select" required>
+            <option value="bat">Bat First</option>
+            <option value="bowl">Bowl First</option>
+          </select>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-toss-setup">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm & Start Match</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Application Logic Script -->
+  <script src="app.js"></script>
+</body>
+</html>
